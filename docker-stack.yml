@@ -1,1 +1,39 @@
-hello
+version: '3.8'
+
+configs:
+  nginx-conf:
+    file: ./nginx.conf
+
+networks:
+  my-overlay:
+    driver: overlay
+
+services:
+  nginx:
+    image: nginx:latest
+    configs:
+      - source: nginx-conf
+        target: /etc/nginx/nginx.conf
+    networks:
+      - my-overlay
+    deploy:
+      mode: global  # по количеству нод
+      placement:
+        constraints:
+          - node.role == worker
+
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_PASSWORD: examplepassword
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - my-overlay
+    deploy:
+      placement:
+        constraints:
+          - node.labels.db == true
+
+volumes:
+  pgdata:
